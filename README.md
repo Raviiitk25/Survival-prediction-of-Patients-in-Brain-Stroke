@@ -2,7 +2,7 @@
 
 ## 📌 Project Overview
 
-This project focuses on predicting the risk of stroke in patients using Machine Learning classification techniques on demographic, lifestyle, and clinical health indicators[cite: 1].
+This project focuses on predicting the risk of stroke in patients using Machine Learning classification techniques on demographic, lifestyle, and clinical health indicators.
 
 The project follows a complete, leakage-free Machine Learning workflow, including exploratory data analysis, class imbalance handling, domain-specific feature engineering, multi-model benchmarking with cross-validation, and decision threshold optimization to prioritize medical sensitivity.
 
@@ -12,14 +12,14 @@ The objective is to analyze the critical risk factors associated with stroke and
 
 ## 🎯 Objectives
 
-- Clean and preprocess the healthcare stroke dataset without data leakage
-- Address severe class imbalance using SMOTE within cross-validation folds
-- Create domain-informed engineered features to capture complex risk interactions
-- Perform comprehensive Exploratory Data Analysis (EDA) and Multicollinearity (VIF) checks
-- Train and evaluate multiple machine learning classifiers
-- Benchmark models using stratified 5-fold cross-validation
-- Evaluate precision-recall trade-offs and tune classification decision thresholds
-- Select and evaluate the best-performing model on an unseen holdout test set
+* Clean and preprocess the healthcare stroke dataset without data leakage
+* Address severe class imbalance using SMOTE within cross-validation folds
+* Create domain-informed engineered features to capture complex risk interactions
+* Perform comprehensive Exploratory Data Analysis (EDA) and Multicollinearity (VIF) checks
+* Train and evaluate multiple machine learning classifiers
+* Benchmark models using stratified 5-fold cross-validation
+* Evaluate precision-recall trade-offs and tune classification decision thresholds
+* Select and evaluate the best-performing model on an unseen holdout test set
 
 ---
 
@@ -29,134 +29,172 @@ The dataset contains clinical and lifestyle attributes of patients used to deter
 
 The dataset contains:
 
-- **4,981 observations**
-- **11 features**
+* **4,981 observations**
+* **11 features**
 
 ### Main Features
 
-| Feature | Description |
-|---|---|
-| `gender` | Gender of the patient (Male, Female)[cite: 1] |
-| `age` | Age of the patient[cite: 1] |
-| `hypertension` | 0 if patient does not have hypertension, 1 if patient has hypertension[cite: 1] |
-| `heart_disease` | 0 if patient has no heart disease, 1 if patient has heart disease[cite: 1] |
-| `ever_married` | Marital status (Yes, No)[cite: 1] |
-| `work_type` | Employment category (Private, Self-employed, Govt_job, children)[cite: 1] |
-| `Residence_type` | Living environment (Urban, Rural)[cite: 1] |
-| `avg_glucose_level` | Average blood glucose level[cite: 1] |
-| `bmi` | Body Mass Index[cite: 1] |
-| `smoking_status` | Smoking history (never smoked, formerly smoked, smokes, Unknown)[cite: 1] |
-| `stroke` | Stroke occurrence indicator[cite: 1] |
+| Feature             | Description                                                            |
+| ------------------- | ---------------------------------------------------------------------- |
+| `gender`            | Gender of the patient (Male, Female)                                   |
+| `age`               | Age of the patient                                                     |
+| `hypertension`      | 0 if patient does not have hypertension, 1 if patient has hypertension |
+| `heart_disease`     | 0 if patient has no heart disease, 1 if patient has heart disease      |
+| `ever_married`      | Marital status (Yes, No)                                               |
+| `work_type`         | Employment category (Private, Self-employed, Govt_job, children)       |
+| `Residence_type`    | Living environment (Urban, Rural)                                      |
+| `avg_glucose_level` | Average blood glucose level                                            |
+| `bmi`               | Body Mass Index                                                        |
+| `smoking_status`    | Smoking history (never smoked, formerly smoked, smokes, Unknown)       |
+| `stroke`            | Stroke occurrence indicator                                            |
 
 ### Target Variable
 
-The target variable is[cite: 1]:
+The target variable is:
 
-`stroke` (0 = No Stroke, 1 = Stroke)[cite: 1, 2]
+`stroke` (0 = No Stroke, 1 = Stroke)
 
 ---
 
 ## 🧹 Data Cleaning & Preprocessing
 
-The raw dataset was cleaned and prepared using structured Scikit-Learn transformers[cite: 1].
+The raw dataset was cleaned and prepared using structured Scikit-Learn transformers.
 
 ### 1. Identifier & Anomaly Removal
 
-- Removed redundant tracking columns (`id`)[cite: 1].
-- Removed rare noise categories in `gender` (e.g., `'Other'`) to ensure clean binary stratification[cite: 1, 2].
+* Removed redundant tracking columns (`id`).
+* Removed rare noise categories in `gender` (e.g., `'Other'`) to ensure clean binary stratification.
 
 ### 2. Missing Value Imputation
 
-- Imputed numerical features using `KNNImputer` to preserve multi-variable spatial relationships[cite: 1, 2].
+* Imputed numerical features using `KNNImputer` to preserve multi-variable spatial relationships.
 
 ### 3. Categorical Encoding & Scaling
 
-- Categorical features were one-hot encoded using `OneHotEncoder(drop='first', handle_unknown='ignore')`[cite: 1, 2].
-- Numerical variables were scaled using `StandardScaler`[cite: 1, 2].
+* Categorical features were one-hot encoded using `OneHotEncoder(drop='first', handle_unknown='ignore')`.
+* Numerical variables were scaled using `StandardScaler`.
 
 ### 4. Data Leakage Control
 
-- Integrated `imblearn.pipeline.Pipeline` to ensure that imputation, scaling, and SMOTE oversampling were fitted strictly on training folds and never leaked into validation folds[cite: 1, 2].
+* Integrated `imblearn.pipeline.Pipeline` to ensure that imputation, scaling, and SMOTE oversampling were fitted strictly on training folds and never leaked into validation folds.
 
 ---
 
 ## 🔎 Exploratory Data Analysis
 
-Exploratory analysis was conducted to uncover significant patterns and statistical distributions[cite: 1, 2]:
+Exploratory analysis was conducted to uncover significant patterns and statistical distributions.
 
-- **Severe Imbalance**: Non-stroke cases account for **95.02% (4,733 records)**, while stroke cases represent only **4.98% (248 records)**, presenting a **1:19 imbalance ratio**[cite: 1, 2].
-- **Key Predictors**: `age` showed the strongest positive correlation with stroke ($r = 0.246$)[cite: 2], followed by `heart_disease` ($r = 0.135$)[cite: 2], `avg_glucose_level` ($r = 0.133$)[cite: 2], and `hypertension` ($r = 0.132$)[cite: 2].
-- **Distribution Profiles**: `avg_glucose_level` is heavily right-skewed (skewness: $1.59$)[cite: 2], whereas `age` (skewness: $-0.14$) and `bmi` (skewness: $0.37$) are near-symmetric[cite: 2].
-- **Multicollinearity Check**: Predictor Variance Inflation Factors (VIF) were all below $3.3$, confirming no detrimental multicollinearity among features[cite: 2].
+### Severe Class Imbalance
+
+Non-stroke cases account for **95.02% (4,733 records)**, while stroke cases represent only **4.98% (248 records)**, presenting a **1:19 imbalance ratio**.
+
+### Key Predictors
+
+`age` showed the strongest positive correlation with stroke (**r = 0.246**), followed by:
+
+* `heart_disease`: **r = 0.135**
+* `avg_glucose_level`: **r = 0.133**
+* `hypertension`: **r = 0.132**
+
+### Distribution Profiles
+
+* `avg_glucose_level` is heavily right-skewed with a skewness of **1.59**.
+* `age` is approximately symmetric with a skewness of **-0.14**.
+* `bmi` is approximately symmetric with a skewness of **0.37**.
+
+### Multicollinearity Check
+
+Predictor Variance Inflation Factors (VIF) were all below **3.3**, indicating no detrimental multicollinearity among the features.
 
 ---
 
 ## ⚙️ Feature Engineering
 
-To enhance predictive capability, domain-specific features were engineered[cite: 2]:
+To enhance predictive capability, domain-specific features were engineered:
 
-- `glucose_bmi_ratio`: Captures interaction between metabolic and physical health profiles[cite: 2].
-- `health_risk_score`: A weighted composite index reflecting cardiovascular and age-related risk factors[cite: 2].
-- `age_group`: Discretized age brackets (`young`, `adult`, `middle`, `senior`, `elderly`) to capture non-linear age dynamics[cite: 2].
+### `glucose_bmi_ratio`
+
+Captures the interaction between metabolic and physical health profiles.
+
+### `health_risk_score`
+
+A weighted composite index reflecting cardiovascular and age-related risk factors.
+
+### `age_group`
+
+Discretized age brackets:
+
+* `young`
+* `adult`
+* `middle`
+* `senior`
+* `elderly`
+
+This feature helps capture potential non-linear relationships between age and stroke risk.
 
 ---
 
 ## 🤖 Machine Learning Models
 
-Multiple classification algorithms integrated with SMOTE within stratified 5-fold cross-validation were benchmarked[cite: 1, 2]:
+Multiple classification algorithms integrated with SMOTE within stratified 5-fold cross-validation were benchmarked:
 
-1. Logistic Regression[cite: 1, 2]
-2. Random Forest Classifier[cite: 1, 2]
-3. Extra Trees Classifier[cite: 1, 2]
-4. HistGradientBoosting Classifier[cite: 1, 2]
+1. Logistic Regression
+2. Random Forest Classifier
+3. Extra Trees Classifier
+4. HistGradientBoosting Classifier
 
 ---
 
 ## 📈 Model Evaluation
 
-Models were evaluated using cross-validated metrics suitable for imbalanced medical classification[cite: 1, 2]:
+Models were evaluated using cross-validated metrics suitable for imbalanced medical classification:
 
-- **ROC-AUC**[cite: 1, 2]
-- **Recall (Sensitivity)**[cite: 1, 2]
-- **F1-Score**[cite: 1, 2]
+* **ROC-AUC**
+* **Recall (Sensitivity)**
+* **F1-Score**
 
-### Model Comparison (5-Fold Stratified Cross-Validation)
+### Model Comparison — 5-Fold Stratified Cross-Validation
 
-| Model | CV ROC-AUC | CV Recall | CV F1-Score |
-|---|---:|---:|---:|
-| 🥇 Logistic Regression | **83.90% ± 2.43%**[cite: 2] | **80.33% ± 8.07%**[cite: 2] | 0.230 ± 0.019[cite: 2] |
-| Extra Trees | 82.88% ± 2.24%[cite: 2] | 72.72% ± 8.78%[cite: 2] | **0.246 ± 0.027**[cite: 2] |
-| Random Forest | 82.16% ± 2.06%[cite: 2] | 58.15% ± 8.64%[cite: 2] | 0.242 ± 0.032[cite: 2] |
-| HistGradientBoosting | 80.89% ± 1.81%[cite: 2] | 37.36% ± 3.14%[cite: 2] | 0.219 ± 0.018[cite: 2] |
+| Model                  |         CV ROC-AUC |          CV Recall |       CV F1-Score |
+| ---------------------- | -----------------: | -----------------: | ----------------: |
+| 🥇 Logistic Regression | **83.90% ± 2.43%** | **80.33% ± 8.07%** |     0.230 ± 0.019 |
+| Extra Trees            |     82.88% ± 2.24% |     72.72% ± 8.78% | **0.246 ± 0.027** |
+| Random Forest          |     82.16% ± 2.06% |     58.15% ± 8.64% |     0.242 ± 0.032 |
+| HistGradientBoosting   |     80.89% ± 1.81% |     37.36% ± 3.14% |     0.219 ± 0.018 |
 
-**Logistic Regression** achieved the highest cross-validated ROC-AUC and recall, making it the most reliable baseline for high-sensitivity screening[cite: 2].
+**Logistic Regression** achieved the highest cross-validated ROC-AUC and recall, making it the most reliable baseline for high-sensitivity screening.
 
 ---
 
 ## 🏆 Final Model Performance & Threshold Tuning
 
-On the unseen holdout test set (997 samples, 50 positive stroke cases), **Logistic Regression** achieved an overall **ROC-AUC of 0.849**[cite: 2].
+On the unseen holdout test set containing **997 samples and 50 positive stroke cases**, **Logistic Regression** achieved an overall **ROC-AUC of 0.849**.
 
-### Decision Threshold Optimization (Logistic Regression)
+### Decision Threshold Optimization
 
-| Threshold | True Positives (TP) | False Negatives (FN) | False Positives (FP) | Recall | Clinical Utility |
-|:---:|:---:|:---:|:---:|:---:|---|
-| **0.35** | 45[cite: 2] | 5[cite: 2] | 357[cite: 2] | **90.0%**[cite: 2] | **High-Sensitivity Screening** (minimizes missed cases)[cite: 2] |
-| **0.45** | 44[cite: 2] | 6[cite: 2] | 267[cite: 2] | **88.0%**[cite: 2] | Balanced Recall/Precision trade-off[cite: 2] |
-| **0.50** | 42[cite: 2] | 8[cite: 2] | 239[cite: 2] | **84.0%**[cite: 2] | Default Classification Baseline[cite: 2] |
-| **0.55** | 37[cite: 2] | 13[cite: 2] | 203[cite: 2] | **74.0%**[cite: 2] | Moderate False Alarm Reduction[cite: 2] |
-| **0.65** | 29[cite: 2] | 21[cite: 2] | 150[cite: 2] | **58.0%**[cite: 2] | Conservative High-Specificity Mode[cite: 2] |
+The default classification threshold of 0.50 was compared with alternative thresholds to study the trade-off between sensitivity and false positives.
 
-Lowering the decision threshold to **0.35** enables capturing **90.0% of positive stroke cases** (only 5 missed cases)[cite: 2].
+| Threshold | True Positives (TP) | False Negatives (FN) | False Positives (FP) |    Recall | Clinical Utility                                        |
+| :-------: | ------------------: | -------------------: | -------------------: | --------: | ------------------------------------------------------- |
+|  **0.35** |                  45 |                    5 |                  357 | **90.0%** | **High-Sensitivity Screening** — minimizes missed cases |
+|  **0.45** |                  44 |                    6 |                  267 | **88.0%** | Balanced Recall/Precision trade-off                     |
+|  **0.50** |                  42 |                    8 |                  239 | **84.0%** | Default Classification Baseline                         |
+|  **0.55** |                  37 |                   13 |                  203 | **74.0%** | Moderate False Alarm Reduction                          |
+|  **0.65** |                  29 |                   21 |                  150 | **58.0%** | Conservative High-Specificity Mode                      |
+
+Lowering the decision threshold to **0.35** enables the model to capture **90.0% of positive stroke cases**, with only **5 cases missed** in the holdout test set.
 
 ---
 
 ## 💡 Key Findings
 
-- Clinical and demographic indicators like **age, heart disease, hypertension, and glucose levels** are the strongest risk markers[cite: 2].
-- Standard accuracy is misleading for severe class imbalances (1:19); evaluation must prioritize **ROC-AUC, Recall, and Precision-Recall dynamics**[cite: 1, 2].
-- Applying **SMOTE within imbalanced-learn pipelines** prevents validation data contamination[cite: 1, 2].
-- Decision threshold optimization allows adjusting the operational sensitivity based on the clinical cost of false negatives vs. false positives[cite: 1, 2].
+* Clinical and demographic indicators such as **age, heart disease, hypertension, and glucose levels** are among the strongest risk markers.
+* Standard accuracy is misleading for severe class imbalance. With an approximately **1:19 imbalance ratio**, evaluation should prioritize **ROC-AUC, Recall, Precision, and F1-Score**.
+* Applying **SMOTE within imbalanced-learn pipelines** helps prevent validation-data contamination.
+* Decision threshold optimization allows the operational sensitivity of the model to be adjusted according to the relative cost of false negatives and false positives.
+* **Logistic Regression** provided the strongest overall cross-validation performance for the project's high-sensitivity screening objective.
+
+> **Note:** This project is intended for educational and research purposes. The model should not be used as a standalone medical diagnostic tool. Clinical decisions require evaluation by qualified healthcare professionals.
 
 ---
 
@@ -164,62 +202,66 @@ Lowering the decision threshold to **0.35** enables capturing **90.0% of positiv
 
 ### Programming Language
 
-- Python[cite: 1]
+* Python
 
 ### Libraries
 
-- NumPy[cite: 1]
-- Pandas[cite: 1]
-- Matplotlib[cite: 1]
-- Seaborn[cite: 1]
-- Statsmodels[cite: 1]
-- Scikit-Learn[cite: 1]
-- Imbalanced-Learn (`imblearn`)[cite: 1]
+* NumPy
+* Pandas
+* Matplotlib
+* Seaborn
+* Statsmodels
+* Scikit-Learn
+* Imbalanced-Learn (`imblearn`)
 
 ### Machine Learning Techniques
 
-- Logistic Regression[cite: 1, 2]
-- Random Forest Classification[cite: 1, 2]
-- Extra Trees Classification[cite: 1, 2]
-- HistGradientBoosting Classification[cite: 1, 2]
-- SMOTE Resampling[cite: 1, 2]
-- Stratified K-Fold Cross-Validation[cite: 1, 2]
-- Decision Threshold Tuning[cite: 1, 2]
+* Logistic Regression
+* Random Forest Classification
+* Extra Trees Classification
+* HistGradientBoosting Classification
+* SMOTE Resampling
+* Stratified K-Fold Cross-Validation
+* Decision Threshold Tuning
 
 ### Evaluation Metrics
 
-- ROC-AUC[cite: 1, 2]
-- Recall (Sensitivity)[cite: 1, 2]
-- Precision & F1-Score[cite: 1, 2]
-- Confusion Matrix[cite: 1, 2]
+* ROC-AUC
+* Recall (Sensitivity)
+* Precision
+* F1-Score
+* Confusion Matrix
 
 ---
 
 ## 🔄 Project Workflow
 
-Raw Dataset[cite: 1]  
-↓  
-Data Inspection & Anomaly Removal[cite: 1]  
-↓  
-Target Imbalance Assessment (1:19 Ratio)[cite: 1, 2]  
-↓  
-Exploratory Data Analysis (Univariate & Bivariate)[cite: 1, 2]  
-↓  
-Multicollinearity Analysis (VIF)[cite: 1, 2]  
-↓  
-Domain Feature Engineering[cite: 2]  
-↓  
-Stratified Train-Test Split (80/20)[cite: 2]  
-↓  
-Leakage-Free ImbPipeline (Imputer + Scaler + Encoder + SMOTE)[cite: 1, 2]  
-↓  
-Model Training & 5-Fold Stratified Cross-Validation[cite: 1, 2]  
-↓  
-Model Benchmarking & Selection[cite: 2]  
-↓  
-Holdout Test Set Evaluation[cite: 2]  
-↓  
-Decision Threshold Tuning[cite: 2]
+```text
+Raw Dataset
+    ↓
+Data Inspection & Anomaly Removal
+    ↓
+Target Imbalance Assessment (1:19 Ratio)
+    ↓
+Exploratory Data Analysis (Univariate & Bivariate)
+    ↓
+Multicollinearity Analysis (VIF)
+    ↓
+Domain Feature Engineering
+    ↓
+Stratified Train-Test Split (80/20)
+    ↓
+Leakage-Free ImbPipeline
+(Imputer + Scaler + Encoder + SMOTE)
+    ↓
+Model Training & 5-Fold Stratified Cross-Validation
+    ↓
+Model Benchmarking & Selection
+    ↓
+Holdout Test Set Evaluation
+    ↓
+Decision Threshold Tuning
+```
 
 ---
 
@@ -231,3 +273,53 @@ Healthcare-Stroke-Prediction/
 ├── Brain_stroke_prediction.ipynb
 ├── brain_stroke.csv
 ├── README.md
+```
+
+---
+
+## 🚀 How to Run
+
+### 1. Clone the Repository
+
+```bash
+git clone <your-repository-url>
+cd Healthcare-Stroke-Prediction
+```
+
+### 2. Install Required Libraries
+
+```bash
+pip install numpy pandas matplotlib seaborn statsmodels scikit-learn imbalanced-learn
+```
+
+### 3. Launch Jupyter Notebook
+
+```bash
+jupyter notebook Brain_stroke_prediction.ipynb
+```
+
+### 4. Run the Notebook
+
+Execute the notebook cells sequentially to reproduce:
+
+* Data preprocessing
+* Exploratory data analysis
+* Feature engineering
+* VIF analysis
+* SMOTE-based training
+* Cross-validation
+* Model comparison
+* Holdout evaluation
+* Threshold optimization
+
+---
+
+## 📌 Conclusion
+
+This project demonstrates a complete machine learning pipeline for stroke-risk prediction under severe class imbalance.
+
+Among the evaluated models, **Logistic Regression** achieved the strongest cross-validated ROC-AUC (**83.90%**) and recall (**80.33%**). On the unseen holdout test set, it achieved a ROC-AUC of **0.849**.
+
+Threshold optimization further demonstrated that reducing the classification threshold from **0.50 to 0.35** increased recall from **84.0% to 90.0%**, making the model more suitable for a high-sensitivity screening scenario where minimizing missed stroke cases is prioritized.
+
+Overall, the project highlights the importance of **leakage-free preprocessing, class-imbalance handling, domain-informed feature engineering, appropriate evaluation metrics, and decision-threshold optimization** when developing machine learning models for healthcare applications.
